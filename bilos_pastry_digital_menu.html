@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilos Pastry — Digital Menu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (serif headings) & Inter (crisp sans-serif body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            espresso: '#2C221E',
+            caramel: '#A66E38',
+            gold: '#B8860B',
+            latte: '#EFE8DC',
+            burgundy: '#7A2021',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Hide scrollbar on horizontal category tabs while keeping touch scrolling smooth */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-espresso/10 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 pt-4 pb-2">
+      <!-- Brand Row -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-espresso leading-none">
+            Bilos Pastry
+          </h1>
+          <p class="text-xs sm:text-sm text-caramel font-medium mt-1">
+            Artisan Bakery &amp; Café — Digital Menu
+          </p>
+        </div>
+        <!-- Compact Item Counter Badge -->
+        <span id="item-count-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-latte text-espresso/80 border border-espresso/10 shrink-0">
+          87 items
+        </span>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative mt-3">
+        <svg class="w-4 h-4 text-espresso/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search coffee, tea, torta, slices, vegan..."
+          class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:border-caramel transition"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          aria-label="Clear search"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-espresso/45 hover:text-espresso hover:bg-latte transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sticky Horizontal Scrollable Category Tabs -->
+      <nav id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 pb-1 -mx-4 px-4" aria-label="Menu categories">
+        <!-- Populated by JavaScript -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 space-y-6">
+
+    <!-- Explicit Pricing Notice & Toggle Banner -->
+    <section class="rounded-2xl bg-white border border-espresso/10 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-caramel/15 text-caramel text-xs font-bold shrink-0">i</span>
+        <div>
+          <p id="tax-banner-text" class="text-sm font-semibold text-espresso">
+            All beverage prices include 3% service charge &amp; 15% VAT
+          </p>
+          <p class="text-xs text-espresso/60 mt-0.5">
+            Toggle to compare final prices vs. base prices before tax &amp; service charge.
+          </p>
+        </div>
+      </div>
+
+      <!-- Toggle Switch -->
+      <div class="inline-flex rounded-xl bg-latte p-1 self-start sm:self-center shrink-0 border border-espresso/10" role="group" aria-label="Price display mode">
+        <button
+          id="toggle-incl"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-espresso text-cream shadow-sm"
+        >
+          Incl. VAT &amp; Service
+        </button>
+        <button
+          id="toggle-before"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-espresso/70 hover:text-espresso"
+        >
+          Before Tax &amp; Service
+        </button>
+      </div>
+    </section>
+
+    <!-- Menu Sections Container -->
+    <div id="menu-container" class="space-y-8">
+      <!-- Populated dynamically by JavaScript -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-14 px-4 rounded-2xl bg-white border border-espresso/10">
+      <p class="font-serif text-xl text-espresso font-semibold">No items found</p>
+      <p class="text-sm text-espresso/60 mt-1">Try a different search term or switch back to "All".</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 rounded-xl bg-caramel text-white text-sm font-semibold hover:bg-espresso transition"
+      >
+        Show All Items
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-espresso/10 bg-latte/60">
+    <div class="max-w-4xl mx-auto px-4 py-6 text-center space-y-1.5">
+      <p class="font-serif text-lg font-bold text-espresso">Bilos Pastry</p>
+      <p class="text-xs sm:text-sm font-medium text-espresso/80">
+        Prices are subject to 3% service charge and 15% VAT
+      </p>
+      <p class="text-xs text-espresso/55">
+        Bilos Pastry December 2026 Digital Menu &bull; Artisan Bakery &amp; Café
+      </p>
+    </div>
+  </footer>
+
+  <!-- Embedded Menu Data & App Logic -->
+  <script>
+    // Complete Bilos Pastry Menu Data (87 items total)
+    const MENU_DATA = [
+      // 1. Hot Beverages (24 items)
+      {
+        id: 'hot-beverages',
+        name: 'Hot Beverages',
+        subtitle: 'Freshly brewed coffee, signature teas & warm extras',
+        hasPrices: true,
+        items: [
+          { name: 'American Coffee', beforeTax: 126.69, inclTax: 150.00 },
+          { name: 'Coffee', beforeTax: 130.91, inclTax: 155.00 },
+          { name: 'Café late', beforeTax: 219.59, inclTax: 260.00 },
+          { name: 'Cappuchino', beforeTax: 219.59, inclTax: 260.00 },
+          { name: 'Caramel Extra', beforeTax: 42.23, inclTax: 50.00 },
+          { name: 'Coffee With Milk', beforeTax: 139.36, inclTax: 165.00 },
+          { name: 'Espresso', beforeTax: 130.91, inclTax: 155.00 },
+          { name: 'Flavor Tea', beforeTax: 152.03, inclTax: 180.00 },
+          { name: 'Ginger Tea', beforeTax: 118.24, inclTax: 140.00 },
+          { name: 'Green Tea', beforeTax: 118.24, inclTax: 140.00 },
+          { name: 'Honey Extra', beforeTax: 21.11, inclTax: 25.00 },
+          { name: 'Hot Chocolate', beforeTax: 244.93, inclTax: 290.00 },
+          { name: 'Hot Milk', beforeTax: 143.58, inclTax: 170.00 },
+          { name: 'Lemon Tea', beforeTax: 118.24, inclTax: 140.00 },
+          { name: 'Macchiato', beforeTax: 135.14, inclTax: 160.00 },
+          { name: 'Fasting Macchiato', beforeTax: 152.03, inclTax: 180.00 },
+          { name: 'Mango Mojito', beforeTax: 152.03, inclTax: 180.00 },
+          { name: 'Normal Tea', beforeTax: 84.46, inclTax: 100.00 },
+          { name: 'Orange Tea', beforeTax: 118.24, inclTax: 140.00 },
+          { name: 'Pinaple Tea', beforeTax: 118.24, inclTax: 140.00 },
+          { name: 'Siphon Coffee', beforeTax: 168.92, inclTax: 200.00 },
+          { name: 'Speecial Tea', beforeTax: 168.92, inclTax: 200.00 },
+          { name: 'Spritz', beforeTax: 126.69, inclTax: 150.00 },
+          { name: 'Tea Latte', beforeTax: 126.69, inclTax: 150.00 },
+        ],
+      },
+      // 2. Iced Beverages (18 items)
+      {
+        id: 'iced-beverages',
+        name: 'Iced Beverages',
+        subtitle: 'Chilled coffees, boba, frappes & refreshing coolers',
+        hasPrices: true,
+        items: [
+          { code: 'P-01404', name: 'Cappuccino Boba', beforeTax: 379.91, inclTax: 450.00 },
+          { code: 'P-01209', name: 'Iced Vanilla Latte', beforeTax: 202.62, inclTax: 240.00 },
+          { code: 'P-01406', name: 'Cappuccino Frappe', beforeTax: 337.70, inclTax: 400.00 },
+          { code: 'P-01380', name: 'Strawberry Boba', beforeTax: 379.91, inclTax: 450.00 },
+          { code: 'P-01381', name: 'Classic Boba', beforeTax: 379.91, inclTax: 450.00 },
+          { code: 'P-01214', name: 'Iced Tea', beforeTax: 101.31, inclTax: 120.00 },
+          { code: 'P-01311', name: 'Matcha Almond Iced Latte', beforeTax: 544.17, inclTax: 644.57 },
+          { code: 'P-01379', name: 'Iced Mochaccino', beforeTax: 320.81, inclTax: 380.00 },
+          { code: 'P-00414', name: 'Ice Hot Chocolate', beforeTax: 211.06, inclTax: 250.00 },
+          { code: 'P-01211', name: 'Iced Latte', beforeTax: 329.25, inclTax: 390.00 },
+          { code: 'P-01213', name: 'Iced Cappuccino', beforeTax: 185.73, inclTax: 220.00 },
+          { code: 'P-01349', name: 'Iced Almond Latte', beforeTax: 422.12, inclTax: 500.00 },
+          { code: 'P-01222', name: 'Iced Caramel Latte', beforeTax: 295.48, inclTax: 350.00 },
+          { code: 'Product_2', name: 'Affogato', beforeTax: 379.91, inclTax: 450.00 },
+          { code: 'P-00415', name: 'Ice Cappuccino Freddo', beforeTax: 211.06, inclTax: 250.00 },
+          { code: 'P-01212', name: 'Iced Americano', beforeTax: 126.64, inclTax: 150.00 },
+          { code: 'P-01223', name: 'Iced Coffee', beforeTax: 194.17, inclTax: 230.00 },
+          { code: 'Product_1', name: 'Blue Berry Mojito', beforeTax: 236.39, inclTax: 280.00 },
+        ],
+      },
+      // 3. Torta Cakes (22 items)
+      {
+        id: 'torta-cakes',
+        name: 'Torta Cakes',
+        subtitle: 'Whole celebration & classic tortas — Hard icing, soft icing & intricate designs available',
+        hasPrices: false,
+        items: [
+          { name: 'Victoria Torta' },
+          { name: 'Rich Chocolate Torta' },
+          { name: 'Peanut Caramel Chocolate Torta' },
+          { name: 'Bilos Special (Victoria Caramel Chocolate)' },
+          { name: 'Pistachio Cake' },
+          { name: 'Carrot Caramel Cake' },
+          { name: 'Tiramisu' },
+          { name: 'Opera Torta' },
+          { name: 'Red Velvet' },
+          { name: 'San Sebastian Cheesecake Torta' },
+          { name: 'Cheesecake' },
+          { name: 'Coffee Caramel Cake' },
+          { name: 'Russian Honey Cake' },
+          { name: 'Brownies' },
+          { name: 'Honey Cake' },
+          { name: 'Vegan Rich Chocolate Torta', vegan: true },
+          { name: 'Vegan Victoria Torta', vegan: true },
+          { name: 'Vegan Bilos Special Torta', vegan: true },
+          { name: 'Mille-feuille Torta' },
+          { name: 'Hazelnut Cake' },
+          { name: 'Vanilla Torta' },
+          { name: 'Chocolate Tart Torta' },
+        ],
+      },
+      // 4. Cake Slices (21 items)
+      {
+        id: 'cake-slices',
+        name: 'Cake Slices',
+        subtitle: 'Freshly portioned daily slices from our pastry counter',
+        hasPrices: false,
+        items: [
+          { name: 'Opera Slice' },
+          { name: 'Chocolate Slice' },
+          { name: 'Peanut Caramel Slice' },
+          { name: 'Red Velvet Slice' },
+          { name: 'Bilos Slice' },
+          { name: 'Pistachio Slice' },
+          { name: 'Carrot Slice' },
+          { name: 'Victoria Slice' },
+          { name: 'San Sebastian Cheesecake Slice' },
+          { name: 'Tiramisu Slice' },
+          { name: 'Lemon Cake Slice', note: 'Marked for recipe testing/review', reviewBadge: true },
+          { name: 'Cheesecake Slice' },
+          { name: 'Brownie Slice' },
+          { name: 'Russian Honey Slice' },
+          { name: 'Almond Slice' },
+          { name: 'Vegan Rich Chocolate Slice', vegan: true },
+          { name: 'Vegan Bilos Special Slice', vegan: true },
+          { name: 'Honey Slice' },
+          { name: 'Hazelnut Mousse Cake Slice' },
+          { name: 'Chocolate Hazelnut Slice' },
+          { name: 'Brownie Chocolate Cream Slice' },
+        ],
+      },
+      // 5. Special Orders (2 items)
+      {
+        id: 'special-orders',
+        name: 'Special Orders',
+        subtitle: 'Custom-prepared specialty tortas made to order',
+        hasPrices: false,
+        items: [
+          { name: 'Gluten-Free Torta', onOrderOnly: true },
+          { name: 'Eggless Tortas', onOrderOnly: true },
+        ],
+      },
+    ];
+
+    // App State
+    let activeCategory = 'all';
+    let priceMode = 'incl'; // 'incl' or 'before'
+    let searchQuery = '';
+
+    // DOM Elements
+    const categoryTabsEl = document.getElementById('category-tabs');
+    const menuContainerEl = document.getElementById('menu-container');
+    const searchInputEl = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const emptyStateEl = document.getElementById('empty-state');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const itemCountBadge = document.getElementById('item-count-badge');
+    const toggleInclBtn = document.getElementById('toggle-incl');
+    const toggleBeforeBtn = document.getElementById('toggle-before');
+    const taxBannerText = document.getElementById('tax-banner-text');
+
+    // Format number to 2 decimal places
+    function formatPrice(value) {
+      return value.toFixed(2) + ' ETB';
+    }
+
+    // Render Category Tabs
+    function renderTabs() {
+      const tabs = [{ id: 'all', name: 'All' }, ...MENU_DATA.map((c) => ({ id: c.id, name: c.name }))];
+      categoryTabsEl.innerHTML = tabs
+        .map((tab) => {
+          const isActive = tab.id === activeCategory;
+          return `
+            <button
+              type="button"
+              data-category="${tab.id}"
+              class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition border ${
+                isActive
+                  ? 'bg-espresso text-cream border-espresso shadow-sm'
+                  : 'bg-white text-espresso/80 border-espresso/15 hover:border-caramel hover:text-caramel'
+              }"
+            >
+              ${tab.name}
+            </button>
+          `;
+        })
+        .join('');
+
+      categoryTabsEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          renderTabs();
+          renderMenu();
+        });
+      });
+    }
+
+    // Build Badge HTML for an item
+    function buildBadges(item) {
+      const badges = [];
+      if (item.vegan) {
+        badges.push(
+          '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Vegan</span>'
+        );
+      }
+      if (item.reviewBadge) {
+        badges.push(
+          '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Recipe Review</span>'
+        );
+      }
+      if (item.onOrderOnly) {
+        badges.push(
+          '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-burgundy border border-red-200">On Order Only</span>'
+        );
+      }
+      return badges.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5">${badges.join('')}</div>` : '';
+    }
+
+    // Render Menu Sections
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+      let totalVisibleItems = 0;
+
+      const sectionsHtml = MENU_DATA.filter((cat) => activeCategory === 'all' || cat.id === activeCategory)
+        .map((cat) => {
+          const filteredItems = cat.items.filter((item) => {
+            if (!q) return true;
+            const matchName = item.name.toLowerCase().includes(q);
+            const matchCode = item.code ? item.code.toLowerCase().includes(q) : false;
+            const matchNote = item.note ? item.note.toLowerCase().includes(q) : false;
+            const matchVegan = item.vegan && 'vegan'.includes(q);
+            const matchOrder = item.onOrderOnly && 'on order only'.includes(q);
+            return matchName || matchCode || matchNote || matchVegan || matchOrder;
+          });
+
+          if (!filteredItems.length) return '';
+          totalVisibleItems += filteredItems.length;
+
+          const itemsHtml = filteredItems
+            .map((item) => {
+              const priceHtml = cat.hasPrices
+                ? `
+                  <div class="text-right shrink-0 pl-3">
+                    <div class="text-sm sm:text-base font-bold text-espresso tabular-nums">
+                      ${formatPrice(priceMode === 'incl' ? item.inclTax : item.beforeTax)}
+                    </div>
+                    <div class="text-[11px] text-espresso/50">
+                      ${priceMode === 'incl' ? 'Incl. VAT &amp; Service' : 'Before tax &amp; service'}
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="text-right shrink-0 pl-3">
+                    <span class="inline-block text-[11px] font-medium px-2.5 py-1 rounded-lg bg-latte text-espresso/75">
+                      Ask staff / Price on request
+                    </span>
+                  </div>
+                `;
+
+              const codeHtml = item.code
+                ? `<span class="text-[11px] font-mono text-espresso/45 mr-1.5">${item.code}</span>`
+                : '';
+
+              const noteHtml = item.note
+                ? `<p class="text-xs text-amber-800/90 mt-1 italic">${item.note}</p>`
+                : '';
+
+              return `
+                <article class="flex items-start justify-between gap-2 p-3.5 sm:p-4 rounded-xl bg-white border border-espresso/10 hover:border-caramel/50 hover:shadow-sm transition">
+                  <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-semibold text-espresso leading-snug">
+                      ${codeHtml}${item.name}
+                    </h3>
+                    ${noteHtml}
+                    ${buildBadges(item)}
+                  </div>
+                  ${priceHtml}
+                </article>
+              `;
+            })
+            .join('');
+
+          return `
+            <section id="${cat.id}" class="scroll-mt-44">
+              <div class="flex items-end justify-between gap-3 border-b border-espresso/15 pb-2 mb-3">
+                <div>
+                  <h2 class="font-serif text-xl sm:text-2xl font-bold text-espresso">${cat.name}</h2>
+                  <p class="text-xs sm:text-sm text-espresso/60 mt-0.5">${cat.subtitle}</p>
+                </div>
+                <span class="text-xs font-semibold text-caramel bg-caramel/10 px-2.5 py-1 rounded-full shrink-0">
+                  ${filteredItems.length}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                ${itemsHtml}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+
+      menuContainerEl.innerHTML = sectionsHtml;
+      itemCountBadge.textContent = `${totalVisibleItems} ${totalVisibleItems === 1 ? 'item' : 'items'}`;
+      emptyStateEl.classList.toggle('hidden', totalVisibleItems > 0);
+    }
+
+    // Update Price Mode Toggle UI
+    function setPriceMode(mode) {
+      priceMode = mode;
+      if (mode === 'incl') {
+        toggleInclBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-espresso text-cream shadow-sm';
+        toggleBeforeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-espresso/70 hover:text-espresso';
+        taxBannerText.textContent = 'All beverage prices include 3% service charge & 15% VAT';
+      } else {
+        toggleBeforeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-espresso text-cream shadow-sm';
+        toggleInclBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-espresso/70 hover:text-espresso';
+        taxBannerText.textContent = 'Showing base prices before 3% service charge & 15% VAT';
+      }
+      renderMenu();
+    }
+
+    // Event Listeners
+    toggleInclBtn.addEventListener('click', () => setPriceMode('incl'));
+    toggleBeforeBtn.addEventListener('click', () => setPriceMode('before'));
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMenu();
+      searchInputEl.focus();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      activeCategory = 'all';
+      renderTabs();
+      renderMenu();
+    });
+
+    // Initial Render
+    renderTabs();
+    renderMenu();
+  </script>
+</body>
+</html>
